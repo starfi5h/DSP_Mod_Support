@@ -11,34 +11,33 @@ namespace SF_ChinesePatch
         {
             if (!BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(GUID)) return;
             if (!Plugin.Instance.Config.Bind("Enable", NAME, true).Value) return;
-            RegisterStrings();
+            // Recent PlanetFinder versions localize the settings themselves via L(en, zh).
+            var config = AccessTools.TypeByName("PlanetFinderMod.UIConfigWindow");
+            bool nativeConfig = config != null && AccessTools.DeclaredMethod(config, "L", new[] { typeof(string), typeof(string) }) != null;
+            RegisterStrings(nativeConfig);
 
-            try
-            {
-                harmony.Patch(AccessTools.Method(AccessTools.TypeByName("PlanetFinderMod.PLFN"), "CreateUI"),
-                    null, null, new HarmonyMethod(typeof(Plugin).GetMethod(nameof(Plugin.TranslateStrings))));
-
-                harmony.Patch(AccessTools.Method(AccessTools.TypeByName("PlanetFinderMod.UIConfigWindow"), "CreateUI"),
-                    null, null, new HarmonyMethod(typeof(Plugin).GetMethod(nameof(Plugin.TranslateStrings))));
-
-                var target = AccessTools.TypeByName("PlanetFinderMod.UIPlanetFinderWindow");
-                harmony.Patch(AccessTools.Method(target, "_OnCreate"),
-                    null, null, new HarmonyMethod(typeof(Plugin).GetMethod(nameof(Plugin.TranslateStrings))));
-                //harmony.Patch(AccessTools.Method(target, "SetUpItemList"),
-                //    null, null, new HarmonyMethod(typeof(Plugin).GetMethod(nameof(Plugin.TranslateStrings))));
-
-                harmony.Patch(AccessTools.Method(AccessTools.TypeByName("PlanetFinderMod.UIPlanetFinderListItem"), "CreateListViewPrefab"),
-                    null, null, new HarmonyMethod(typeof(Plugin).GetMethod(nameof(Plugin.TranslateStrings))));
-
-            }
-            catch (System.Exception e)
-            {
-                Plugin.Log.LogWarning($"{NAME} error!\n" + e);
-            }
+            Plugin.PatchTranslations(harmony, "PlanetFinderMod.PLFN", "CreateUI", "UniverseExplorationRequired");
+            Plugin.PatchTranslations(harmony, "PlanetFinderMod.UIConfigWindow", "CreateWindow");
+            if (!nativeConfig)
+                Plugin.PatchTranslations(harmony, "PlanetFinderMod.UIConfigWindow", "CreateUI");
+            Plugin.PatchTranslations(harmony, "PlanetFinderMod.UIPlanetFinderWindow", "_OnCreate", "CreateInstance",
+                "PlanetCalculateThreadMain", "EndGame", "SetUpItemList", "CreateMenuBox");
+            Plugin.PatchTranslations(harmony, "PlanetFinderMod.UIPlanetFinderListItem", "CreateListViewPrefab");
         }
 
-        private static void RegisterStrings()
+        private static void RegisterStrings(bool nativeConfig)
         {
+            StringManager.RegisterString("Planet Finder", "行星搜索器");
+            StringManager.RegisterString("PlanetFinder Config", "行星搜索器设置");
+            StringManager.RegisterString("Init... (", "正在加载… (");
+            StringManager.RegisterString("Result: ", "结果： ");
+            StringManager.RegisterString("GAS: ", "巨行星： ");
+            StringManager.RegisterString("Others: ", "其他： ");
+            StringManager.RegisterString("Locate", "定位");
+            StringManager.RegisterString("Upgrades Required", "需要升级");
+            StringManager.RegisterString("To use this feature, Universe Exploration 4 is required.", "使用此功能需要解锁宇宙探索 4 级。");
+            StringManager.RegisterString("OK", "确认");
+
             // PLFN.CreateUI
             StringManager.RegisterString("open/close Planet Finder Window", "打开/关闭行星搜索器Planet Finder");
 
@@ -50,10 +49,17 @@ namespace SF_ChinesePatch
             StringManager.RegisterString("★", "★"); // 收藏
             StringManager.RegisterString("Recent", "最近造访");
 
+            StringManager.RegisterString("Always On Top", "窗口置顶");
+            StringManager.RegisterString("Pin the window: it will not be closed by ESC or covered by other panels.", "置顶后，按 Esc 不会关闭此窗口，其他面板也不会遮挡它。");
+
             // UIPlanetFinderListItem.CreateListViewPrefab
+            StringManager.RegisterString("View Planet", "查看行星");
+            StringManager.RegisterString("Show the planet on the starmap.", "在星图上查看行星。");
+            StringManager.RegisterString("Locate the planet.", "定位该行星。");
             StringManager.RegisterString("Locate Planet", "定位行星"); 
             StringManager.RegisterString("Show the planet on the starmap", "在星图上查看行星");
 
+            if (nativeConfig) return;
             #region UIConfigWindow
             StringManager.RegisterString("Main Hotkey", "快捷键");
             StringManager.RegisterString("Show Button In Main Panel", "在主面板中显示模组按钮");

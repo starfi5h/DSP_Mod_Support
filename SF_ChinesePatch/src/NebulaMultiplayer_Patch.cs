@@ -72,7 +72,7 @@ namespace SF_ChinesePatch
             StringManager.RegisterString("IP Configuration", "Discord IP设置");
             StringManager.RegisterString("Configure which type of IP should be used by Discord RPC", "设置Discord要使用哪种IP");
             StringManager.RegisterString("Cleanup inactive sessions", "清除不活跃的会话");
-            StringManager.RegisterString("If disabled the underlying networking library will not cleanup inactive connections. This might solve issues with clients randomly disconnecting and hosts having a 'System.ObjectDisposedException'.", "启用后会自动清除不活跃的会话，可能解决客户端随机断开连接和主机出现“System.ObjectDisposedException”错误的问题");
+            StringManager.RegisterString("If disabled the underlying networking library will not cleanup inactive connections. This might solve issues with clients randomly disconnecting and hosts having a 'System.ObjectDisposedException'.", "关闭后，底层网络库将不再清理不活跃的连接。这可能解决客户端随机断开连接和主机出现“System.ObjectDisposedException”错误的问题。");
 
             StringManager.RegisterString("Chat Hotkey", "聊天窗口热键");
             StringManager.RegisterString("Auto Open Chat", "自动开启聊天窗口");

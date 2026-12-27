@@ -13,6 +13,8 @@ namespace SF_ChinesePatch
         private static readonly Dictionary<string, int> nameIndices = new (); // key, index to string tuples
         private static readonly List<Tuple<int, string, string>> stringTuples = new(); // id, en, cn
 
+        internal static bool IsRegistered(string key) => nameIndices.ContainsKey(key);
+
         public static void RegisterString(string key, string cnTrans, string enTrans = "")
         {
             if (isInject) return;
@@ -83,11 +85,11 @@ namespace SF_ChinesePatch
                     strs[tuple.Item1] = tuple.Item3;
                 Plugin.Log.LogInfo($"Add {stringTuples.Count} strings to ZHCN");
             }
-            else if (index == Localization.LCID_ENUS) //en 1033
+            else
             {
+                // New slots have no game translation. Keep any existing localized value.
                 foreach (var tuple in stringTuples)
-                    strs[tuple.Item1] = tuple.Item2;
-                Plugin.Log.LogInfo($"Add {stringTuples.Count} strings to ENUS");
+                    strs[tuple.Item1] ??= tuple.Item2;
             }
         }
 

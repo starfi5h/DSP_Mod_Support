@@ -13,15 +13,16 @@ namespace SF_ChinesePatch
             if (!Plugin.Instance.Config.Bind("Enable", NAME, true).Value) return;
             RegisterStrings();
 
-            try
-            {
-                harmony.Patch(AccessTools.Method(AccessTools.TypeByName("LSTMMod.UIConfigWindow"), "CreateUI"),
-                    null, null, new HarmonyMethod(typeof(Plugin).GetMethod(nameof(Plugin.TranslateStrings))));
-            }
-            catch (System.Exception e)
-            {
-                Plugin.Log.LogWarning($"{NAME} error!\n" + e);
-            }
+            Plugin.PatchTranslations(harmony, "LSTMMod.UIConfigWindow", "CreateUI", "CreateInstance");
+            Plugin.PatchTranslations(harmony, "LSTMMod.LSTM", "LocateStation");
+            Plugin.PatchTranslations(harmony, "LSTMMod.LSTM+Patch", "AddButtonToStationWindow");
+            Plugin.PatchTranslations(harmony, "LSTMMod.UIBalanceWindow", "CreateUI", "RefreshMenuBox");
+            Plugin.PatchTranslations(harmony, "LSTMMod.UIBalanceListEntry", "SetUpNameText", "RefreshValues");
+            Plugin.PatchTranslations(harmony, "LSTMMod.UILogWindow", "CreateInstance", "_OnCreate", "SetUpItemUI",
+                "RefleshCountText", "CreateMenuBox");
+            Plugin.PatchTranslations(harmony, "LSTMMod.UILogListItem", "DisplayNameForPlanet");
+            // LSTM 0.9.6 uses a full-width f.
+            Plugin.PatchTranslations(harmony, "LSTMMod.UIStatBalance", "CreatePreｆab");
         }
 
         private static void RegisterStrings()
@@ -43,6 +44,32 @@ namespace SF_ChinesePatch
             StringManager.RegisterString("Demand", "需求");
             StringManager.RegisterString("Log", "日志");
             StringManager.RegisterString("Open Log with current state", "使用当前状态打开日志");
+
+            StringManager.RegisterString("LSTM Config", "LSTM 设置");
+            StringManager.RegisterString("To use this feature, Universe Exploration 4 is required.", "使用此功能需要解锁宇宙探索 4 级。");
+            StringManager.RegisterString("OK", "确认");
+            StringManager.RegisterString("Show navigation to this station", "显示前往该站点的导航线。");
+            StringManager.RegisterString("   (near)", "   (附近)");
+            StringManager.RegisterString("[GS]", "[轨采]");
+            StringManager.RegisterString("[GS] ", "[轨采] ");
+            StringManager.RegisterString("[AM]", "[大矿机]");
+            StringManager.RegisterString("Local", "本地");
+            StringManager.RegisterString("Sys", "星系");
+            StringManager.RegisterString("Global", "全局");
+            StringManager.RegisterString("LOG", "日志");
+
+            // Traffic log
+            StringManager.RegisterString("Traffic Log", "运输日志");
+            StringManager.RegisterString("All Traffic Log", "全部运输日志");
+            StringManager.RegisterString("Reload", "重载");
+            StringManager.RegisterString("Click to reload data", "点击重新加载数据。");
+            StringManager.RegisterString("Open LSTM with current state", "按当前筛选条件打开 LSTM。");
+            StringManager.RegisterString("[GAS]", "[巨行星]");
+            StringManager.RegisterString("Result: ", "结果： ");
+            StringManager.RegisterString(" per min)", " 条/分钟)");
+            StringManager.RegisterString("Locate", "定位");
+            StringManager.RegisterString("Filter Slot", "筛选槽位");
+            StringManager.RegisterString("Filter Item", "筛选物品");
 
             #region UIConfigWindow
             StringManager.RegisterString("General", "常规");
