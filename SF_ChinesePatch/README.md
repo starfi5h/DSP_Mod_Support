@@ -24,6 +24,7 @@ MOD汉化补丁。支援使用者自定义字典的功能。
 
 ## Changelog
 
+v1.3.5 - 更新联机版本v0.9.27, BulletTime v1.6.0, PlanetFinder 1.3.3, LSTM 0.9.6 (credit to mikutea)  
 v1.3.4 - 更新联机版本v0.9.15, BulletTime v1.5.5  
 v1.3.3 - 更新联机版本v0.9.11, BulletTime v1.5.1  
 v1.3.2 - 更新联机版本v0.9.3  
