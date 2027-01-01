@@ -1,20 +1,31 @@
-﻿namespace SF_ChinesePatch
+﻿using HarmonyLib;
+
+namespace SF_ChinesePatch
 {
     public class BulletTime_Patch
     {
         public const string NAME = "BulletTime";
         public const string GUID = "com.starfi5h.plugin.BulletTime";
 
-        public static void OnAwake()
+        public static void OnAwake(Harmony harmony)
         {
             if (!BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(GUID)) return;
             if (!Plugin.Instance.Config.Bind("Enable", NAME, true).Value) return;
 
             RegisterStrings();
+            Plugin.PatchTranslations(harmony, "BulletTime.GameMain_Patch", "StartFastTravel_Prefix");
+            Plugin.PatchTranslations(harmony, "BulletTime.Nebula.NebulaPatch", "SetProgressTest");
         }
 
         private static void RegisterStrings()
         {
+            StringManager.RegisterString("pause", "暂停");
+            StringManager.RegisterString("Background\nautosave", "后台\n自动保存");
+            StringManager.RegisterString("Can't interact with game world when player is loading the game", "玩家加载游戏期间无法与游戏世界交互。");
+            StringManager.RegisterString("The server rejects the request.", "服务器拒绝了请求。");
+            StringManager.RegisterString("Can't teleport to another planet during BulletTime pause!", "战术暂停期间无法传送到其他行星！");
+            StringManager.RegisterString("Progress {0:n0} KB ({1:P1})", "进度 {0:n0} KB（{1:P1}）");
+
             StringManager.RegisterString("Pause", "暂停");
             StringManager.RegisterString("Toggle tactical pause mode", "切换战术暂停模式");
             StringManager.RegisterString("Resume", "恢复");

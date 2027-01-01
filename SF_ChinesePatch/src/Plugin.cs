@@ -31,7 +31,7 @@ namespace SF_ChinesePatch
             LoadConfigStrings();
             NebulaMultiplayer_Patch.OnAwake(harmony);
             GalacticScale_Patch.OnAwake(harmony);
-            BulletTime_Patch.OnAwake();
+            BulletTime_Patch.OnAwake(harmony);
             DSPStarMapMemo_Patch.OnAwake();
             LSTM_Patch.OnAwake(harmony);
             PlanetFinder_Patch.OnAwake(harmony);
@@ -73,18 +73,38 @@ namespace SF_ChinesePatch
             }
         }
 
+        internal static void PatchTranslations(Harmony harmony, string typeName, params string[] methods)
+        {
+            var type = AccessTools.TypeByName(typeName);
+            if (type == null) return;
+            var transpiler = new HarmonyMethod(typeof(Plugin), nameof(TranslateStrings));
+            foreach (var name in methods)
+            {
+                try
+                {
+                    var method = AccessTools.DeclaredMethod(type, name);
+                    if (method != null) harmony.Patch(method, transpiler: transpiler);
+                }
+                catch (Exception e)
+                {
+                    Log.LogWarning($"Could not translate {typeName}.{name}: {e}");
+                }
+            }
+        }
+
         public static IEnumerable<CodeInstruction> TranslateStrings(IEnumerable<CodeInstruction> instructions)
         {
-            // Add .Translate() behind every string
-            var translateMethod = AccessTools.Method(typeof(Localization), nameof(Localization.Translate));
-            var codeMatcher = new CodeMatcher(instructions)
-                .MatchForward(false, new CodeMatch(OpCodes.Ldstr))
-                .Repeat(matcher => matcher
-                        .Advance(1)
-                        .Insert(new CodeInstruction(OpCodes.Call, translateMethod))
-                );
-            
-            return codeMatcher.InstructionEnumeration();
+            var translate = AccessTools.Method(typeof(Localization), nameof(Localization.Translate));
+            var codes = new List<CodeInstruction>(instructions);
+            for (int i = 0; i < codes.Count; i++)
+            {
+                var code = codes[i];
+                yield return code;
+                // Leave UI paths, field names and already translated labels alone.
+                if (code.opcode == OpCodes.Ldstr && StringManager.IsRegistered((string)code.operand)
+                    && (i + 1 == codes.Count || !codes[i + 1].Calls(translate)))
+                    yield return new CodeInstruction(OpCodes.Call, translate);
+            }
         }
     }
 }
